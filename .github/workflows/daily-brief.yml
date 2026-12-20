@@ -1,4 +1,47 @@
 
+name: daily-brief
+
+# 오늘의 참고 지표(daily-brief.json) 정적 JSON 수집 워크플로 — 런타임 서버 0 · 0원.
+#   · KST 06:10 (UTC 21:10 전일) — 아침 07:00 알림 전 갱신
+#   · KST 11:40 (UTC 02:40)      — 한국수출입은행 당일 매매기준율 고시(11시) 이후 갱신
+#   · workflow_dispatch           — 수동 실행
+# GitHub Actions cron 은 UTC 기준이며 실행이 수십 분 지연될 수 있다.
+#
+# 출력 구조 (GitHub Pages Source: main / (root)):
+#   daily-brief.json          → https://marqhelp-spec.github.io/jangsa-fortune-brief/daily-brief.json
+#   history/YYYY-MM-DD.json   → 최근 30일 스냅샷
+#
+# 필요한 Secrets (Settings > Secrets and variables > Actions):
+#   KMA_SERVICE_KEY · ECOS_API_KEY · KEXIM_AUTH_KEY · KOSIS_API_KEY
+#   (선택) BIZINFO_KEY · KCULTURE_KEY
+# 키는 이 Actions 안에서만 쓰이고 앱 번들에는 절대 들어가지 않는다.
+on:
+  schedule:
+    - cron: '10 21 * * *' # KST 06:10
+    - cron: '40 2 * * *' # KST 11:40
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+jobs:
+  build-daily-brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build daily brief JSON
         env:
           KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
