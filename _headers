@@ -1,0 +1,13 @@
+# 정적 daily-brief.json 캐시·CORS 헤더
+#   · GitHub Pages 는 공개 파일에 CORS(Access-Control-Allow-Origin: *)를 기본 허용하므로 별도 설정이 필요 없다.
+#   · Cloudflare Pages / Netlify 등 _headers 를 지원하는 호스팅에서 쓰는 값 (참고용 템플릿).
+#   · 데이터는 공개 지표이고 개인정보·시크릿이 없다. 앱은 쿠키·커스텀 헤더 없이 GET 1회만 요청한다.
+/daily-brief.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=3600
+  Content-Type: application/json; charset=utf-8
+
+/history/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=3600
+  Content-Type: application/json; charset=utf-8

@@ -1,0 +1,11 @@
+{
+  "name": "jangsa-fortune-brief",
+  "private": true,
+  "version": "1.0.0",
+  "description": "오늘의 장사운 — 오늘의 참고 지표 공개 정적 JSON 배포 저장소 (GitHub Actions → GitHub Pages)",
+  "type": "module",
+  "scripts": {
+    "build:daily-brief": "node scripts/build-daily-brief.mjs --out .",
+    "dry-run": "node scripts/build-daily-brief.mjs --dry-run"
+  }
+}
