@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-21",
-  "generatedAt": "2026-12-20T22:27:59.740Z",
+  "generatedAt": "2026-12-20T22:31:43.915Z",
   "asOf": "2026-12-21",
   "defaultRegion": "seoul",
   "weather": {
@@ -156,19 +156,23 @@
     "sourceUrl": "https://ecos.bok.or.kr/"
   },
   "exchangeRate": {
-    "value": 1345.1,
+    "value": 1349.9,
     "unit": "원",
     "pair": "USD/KRW",
     "asOf": "2026-12-18",
-    "source": "Frankfurter(ECB)",
-    "sourceUrl": "https://frankfurter.dev/",
-    "fetchSource": "frankfurter"
+    "source": "한국수출입은행",
+    "sourceUrl": "https://www.koreaexim.go.kr/"
   },
   "cpi": {
-    "value": 2.7,
+    "value": 2.8,
     "asOf": "2026-11",
-    "source": "한국은행 ECOS",
-    "sourceUrl": "https://ecos.bok.or.kr/"
+    "source": "통계청 KOSIS",
+    "sourceUrl": "https://kosis.kr/",
+    "tableId": "DT_1M25003"
   },
-  "ecosChecked": true
+  "ecosChecked": true,
+  "cpiCrossCheck": {
+    "kosis": 2.8,
+    "ecos": 2.7
+  }
 }
