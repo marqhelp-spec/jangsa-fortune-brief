@@ -293,7 +293,25 @@ async function fetchKosisTable(tblId, startYM, endYM) {
   const url =
     `https://kosis.kr/openapi/Param/statisticsParameterData.do?method=getList&apiKey=${key}` +
     `&itmId=ALL&objL1=ALL&prdSe=M&startPrdDe=${startYM}&endPrdDe=${endYM}&tblId=${tblId}&orgId=101&format=json&jsonVD=OK`;
-  const json = await getJson(url);
+  // KOSIS 응답은 키에 따옴표가 없는 JS 객체 표기({TBL_ID:"..."})라 JSON.parse로는 그대로 파싱되지 않는다.
+  // 키만 따옴표로 감싸 정규 JSON으로 파싱한다. (오류 응답 {err:"30",...}도 같은 규칙으로 읽힌다)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  let text;
+  try {
+    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'jangsa-fortune-brief/1.0' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    text = await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!text || !text.trim()) return [];
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = JSON.parse(text.replace(/([{,])\s*([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":'));
+  }
   if (Array.isArray(json)) return json;
   if (json && typeof json === 'object' && Array.isArray(json.row)) return json.row;
   return [];
@@ -404,7 +422,7 @@ async function fetchKexim(now) {
       console.warn(`[fx] KEXIM ${ymdOf(cursor)} 실패: ${e.message}`);
       break;
     }
-    cursor = prevBusinessDay(addDays(new Date(Date.UTC(cursor.y, cursor.m - 1, cursor.d)), -1));
+    cursor = prevBusinessDay(kstParts(addDays(new Date(Date.UTC(cursor.y, cursor.m - 1, cursor.d)), -1)));
   }
   return null;
 }
