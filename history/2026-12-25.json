@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-25",
+  "generatedAt": "2026-12-24T21:45:33.061Z",
+  "asOf": "2026-12-25",
+  "defaultRegion": "seoul",
+  "baseRate": {
+    "value": 3.25,
+    "unit": "%",
+    "asOf": "2026-12-22",
+    "source": "한국은행 ECOS",
+    "sourceUrl": "https://ecos.bok.or.kr/"
+  },
+  "exchangeRate": {
+    "value": 1338.2,
+    "unit": "원",
+    "pair": "USD/KRW",
+    "asOf": "2026-12-24",
+    "source": "한국수출입은행",
+    "sourceUrl": "https://www.koreaexim.go.kr/"
+  },
+  "cpi": {
+    "value": 2.7,
+    "asOf": "2026-11",
+    "source": "한국은행 ECOS",
+    "sourceUrl": "https://ecos.bok.or.kr/"
+  },
+  "ecosChecked": true
+}
