@@ -1,146 +1,146 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-25",
-  "generatedAt": "2026-12-24T21:48:51.641Z",
+  "generatedAt": "2026-12-25T03:28:16.774Z",
   "asOf": "2026-12-25",
   "defaultRegion": "seoul",
   "weather": {
     "source": "기상청 단기예보",
     "sourceUrl": "https://www.weather.go.kr/",
-    "asOf": "2026-12-25T05:00:00+09:00",
-    "issuedAtText": "5시 발표",
+    "asOf": "2026-12-25T11:00:00+09:00",
+    "issuedAtText": "11시 발표",
     "regions": {
       "seoul": {
         "label": "서울",
-        "sky": "흐림",
-        "tempNow": 1,
-        "tempMin": 1,
+        "sky": "맑음",
+        "tempNow": 2,
+        "tempMin": 2,
         "tempMax": 2,
-        "rainProb": 30
+        "rainProb": 20
       },
       "busan": {
         "label": "부산",
-        "sky": "비",
+        "sky": "흐림",
         "tempNow": 7,
         "tempMin": 7,
         "tempMax": 9,
-        "rainProb": 60
+        "rainProb": 30
       },
       "daegu": {
         "label": "대구",
-        "sky": "비",
-        "tempNow": 4,
-        "tempMin": 4,
+        "sky": "맑음",
+        "tempNow": 5,
+        "tempMin": 5,
         "tempMax": 6,
-        "rainProb": 60
+        "rainProb": 20
       },
       "incheon": {
         "label": "인천",
-        "sky": "흐림",
-        "tempNow": 1,
-        "tempMin": 1,
+        "sky": "맑음",
+        "tempNow": 2,
+        "tempMin": 2,
         "tempMax": 3,
-        "rainProb": 30
+        "rainProb": 20
       },
       "gwangju": {
         "label": "광주",
-        "sky": "비",
-        "tempNow": 5,
-        "tempMin": 5,
+        "sky": "흐림",
+        "tempNow": 6,
+        "tempMin": 6,
         "tempMax": 7,
         "rainProb": 60
       },
       "daejeon": {
         "label": "대전",
         "sky": "흐림",
-        "tempNow": 2,
-        "tempMin": 2,
+        "tempNow": 4,
+        "tempMin": 4,
         "tempMax": 5,
         "rainProb": 30
       },
       "ulsan": {
         "label": "울산",
-        "sky": "비",
-        "tempNow": 7,
-        "tempMin": 7,
+        "sky": "맑음",
+        "tempNow": 8,
+        "tempMin": 8,
         "tempMax": 9,
-        "rainProb": 60
+        "rainProb": 20
       },
       "sejong": {
         "label": "세종",
         "sky": "흐림",
-        "tempNow": 2,
-        "tempMin": 2,
+        "tempNow": 4,
+        "tempMin": 4,
         "tempMax": 4,
         "rainProb": 60
       },
       "gyeonggi": {
         "label": "경기",
-        "sky": "흐림",
-        "tempNow": 1,
-        "tempMin": 1,
+        "sky": "맑음",
+        "tempNow": 2,
+        "tempMin": 2,
         "tempMax": 3,
-        "rainProb": 30
+        "rainProb": 20
       },
       "gangwon": {
         "label": "강원",
-        "sky": "흐림",
-        "tempNow": -1,
-        "tempMin": -1,
+        "sky": "맑음",
+        "tempNow": 2,
+        "tempMin": 2,
         "tempMax": 4,
-        "rainProb": 30
+        "rainProb": 0
       },
       "chungbuk": {
         "label": "충북",
         "sky": "흐림",
-        "tempNow": 2,
-        "tempMin": 2,
+        "tempNow": 3,
+        "tempMin": 3,
         "tempMax": 4,
         "rainProb": 30
       },
       "chungnam": {
         "label": "충남",
         "sky": "흐림",
-        "tempNow": 2,
-        "tempMin": 2,
+        "tempNow": 4,
+        "tempMin": 4,
         "tempMax": 5,
         "rainProb": 60
       },
       "jeonbuk": {
         "label": "전북",
         "sky": "흐림",
-        "tempNow": 3,
-        "tempMin": 3,
-        "tempMax": 5,
+        "tempNow": 5,
+        "tempMin": 5,
+        "tempMax": 6,
         "rainProb": 60
       },
       "jeonnam": {
         "label": "전남",
-        "sky": "비",
-        "tempNow": 4,
-        "tempMin": 4,
-        "tempMax": 6,
+        "sky": "흐림",
+        "tempNow": 6,
+        "tempMin": 6,
+        "tempMax": 7,
         "rainProb": 60
       },
       "gyeongbuk": {
         "label": "경북",
-        "sky": "흐림",
-        "tempNow": 3,
-        "tempMin": 3,
+        "sky": "맑음",
+        "tempNow": 5,
+        "tempMin": 5,
         "tempMax": 6,
-        "rainProb": 30
+        "rainProb": 20
       },
       "gyeongnam": {
         "label": "경남",
-        "sky": "비",
+        "sky": "맑음",
         "tempNow": 6,
         "tempMin": 6,
         "tempMax": 8,
-        "rainProb": 60
+        "rainProb": 20
       },
       "jeju": {
         "label": "제주",
-        "sky": "비",
+        "sky": "흐림",
         "tempNow": 9,
         "tempMin": 9,
         "tempMax": 10,
@@ -156,12 +156,13 @@
     "sourceUrl": "https://ecos.bok.or.kr/"
   },
   "exchangeRate": {
-    "value": 1338.2,
+    "value": 1334.8,
     "unit": "원",
     "pair": "USD/KRW",
     "asOf": "2026-12-24",
-    "source": "한국수출입은행",
-    "sourceUrl": "https://www.koreaexim.go.kr/"
+    "source": "Frankfurter(ECB)",
+    "sourceUrl": "https://frankfurter.dev/",
+    "fetchSource": "frankfurter"
   },
   "cpi": {
     "value": 2.8,
