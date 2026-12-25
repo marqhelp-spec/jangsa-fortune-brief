@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-26",
-  "generatedAt": "2026-12-25T21:41:06.656Z",
+  "generatedAt": "2026-12-25T22:41:01.873Z",
   "asOf": "2026-12-26",
   "defaultRegion": "seoul",
   "weather": {
@@ -37,8 +37,8 @@
       "incheon": {
         "label": "인천",
         "sky": "맑음",
-        "tempNow": -11,
-        "tempMin": -11,
+        "tempNow": -12,
+        "tempMin": -12,
         "tempMax": -6,
         "rainProb": 0
       },
@@ -61,8 +61,8 @@
       "ulsan": {
         "label": "울산",
         "sky": "맑음",
-        "tempNow": -6,
-        "tempMin": -6,
+        "tempNow": -7,
+        "tempMin": -7,
         "tempMax": -1,
         "rainProb": 0
       },
@@ -93,8 +93,8 @@
       "chungbuk": {
         "label": "충북",
         "sky": "구름많음",
-        "tempNow": -10,
-        "tempMin": -10,
+        "tempNow": -11,
+        "tempMin": -11,
         "tempMax": -5,
         "rainProb": 20
       },
@@ -109,8 +109,8 @@
       "jeonbuk": {
         "label": "전북",
         "sky": "맑음",
-        "tempNow": -7,
-        "tempMin": -7,
+        "tempNow": -8,
+        "tempMin": -8,
         "tempMax": -2,
         "rainProb": 60
       },
