@@ -3,8 +3,18 @@ name: daily-brief
 # 오늘의 참고 지표(daily-brief.json) 정적 JSON 수집 워크플로 — 런타임 서버 0 · 0원.
 #   · KST 06:10 (UTC 21:10 전일) — 아침 07:00 알림 전 갱신
 #   · KST 11:40 (UTC 02:40)      — 한국수출입은행 당일 매매기준율 고시(11시) 이후 갱신
+#   · KST 07:10 (UTC 22:10 전일) — 자동 재시도 슬롯: 06:10 실행이 weather/KOSIS 등 부분 누락이면
+#                                   새 러너(새 egress IP)로 다시 수집한다. (호스티드 러너 IP에 따라
+#                                   apis.data.go.kr·kosis.kr 연결이 간헐적으로 타임아웃되는 사례 대응)
 #   · workflow_dispatch           — 수동 실행
 # GitHub Actions cron 은 UTC 기준이며 실행이 수십 분 지연될 수 있다.
+#
+# 조기 감지 (v3.2.5 · 2026-12-25):
+#   · build 단계는 요청당 1s→3s 백오프 2회 재시도 + e.cause 로깅, 날씨 연속 3개 지역 실패 시 남은 지역 건너뜀.
+#   · check 단계(check-daily-brief.mjs)가 오늘 날짜·날씨 17개 시/도·기준금리·환율·CPI 를 확인해
+#     ::warning 주석과 잡 요약을 남기고, 하나라도 빠지면 마지막 단계가 실행을 실패로 표시한다.
+#     (이전에는 부분 누락도 success 로 표시되어 눈에 띄지 않았다)
+#   · 부분 누락이어도 받은 섹션은 커밋·배포된 뒤 실패로 표시된다 — 이전 JSON(어제)으로 남기지는 않는다.
 #
 # 출력 구조 (GitHub Pages Source: main / (root)):
 #   daily-brief.json          → https://marqhelp-spec.github.io/jangsa-fortune-brief/daily-brief.json
@@ -18,6 +28,7 @@ on:
   schedule:
     - cron: '10 21 * * *' # KST 06:10
     - cron: '40 2 * * *' # KST 11:40
+    - cron: '10 22 * * *' # KST 07:10 — 06:10 부분 누락 시 자동 재시도 슬롯
   workflow_dispatch:
 
 permissions:
@@ -41,6 +52,7 @@ jobs:
           node-version: '20'
 
       - name: Build daily brief JSON
+        id: build
         env:
           KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
@@ -50,7 +62,13 @@ jobs:
           KCULTURE_KEY: ${{ secrets.KCULTURE_KEY }}
         run: node scripts/build-daily-brief.mjs --out .
 
+      - name: Detect missing sections (early)
+        id: check
+        if: always()
+        run: node scripts/check-daily-brief.mjs --file daily-brief.json
+
       - name: Commit & push
+        if: steps.build.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -61,3 +79,9 @@ jobs:
           fi
           git commit -m "chore(daily-brief): $(TZ=Asia/Seoul date +%F) 참고 지표 갱신"
           git push
+
+      - name: Fail on missing sections (early detection)
+        if: steps.build.outcome != 'success' || steps.check.outputs.complete != 'true'
+        run: |
+          echo "::error title=참고 지표 누락::빌드=${{ steps.build.outcome }} · 누락=${{ steps.check.outputs.missing || 'daily-brief.json 확인 불가' }} — KST 07:10 자동 재시도 슬롯 또는 수동 재실행(gh workflow run daily-brief.yml -R marqhelp-spec/jangsa-fortune-brief)이 필요합니다."
+          exit 1
