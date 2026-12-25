@@ -16,6 +16,13 @@
  *   · 실패한 섹션은 omit. 전체 실패 시 이전 JSON을 유지한다(파일을 덮어쓰지 않음).
  *   · ECOS 731Y001(원/달러, 서울외국환중개 작성)은 상업 이용 승인이 필요해 쓰지 않는다.
  *
+ * v3.2.5 (2026-12-25)
+ *   · HTTP 요청은 1s → 3s 지수 백오프로 최대 2회 재시도한다(getJson · fetchKosisTable).
+ *   · 실패 로그에 e.cause(UND_ERR_CONNECT_TIMEOUT 등)·타임아웃 여부·HTTP 상태를 함께 남긴다.
+ *   · 날씨는 연속 3개 지역이 실패하면(성공 0) 연결 이상으로 판단해 남은 지역을 건너뛴다(러너 IP 문제로 3분 소모 방지).
+ *   · 검증 실패·예기치 못한 오류는 종료 코드 1로 끝나 워크플로가 조기에 실패를 감지한다(이전 JSON은 유지).
+ *   · 워크플로는 KST 07:10 재시도 슬롯 + check-daily-brief.mjs 로 부분 누락까지 감지한다.
+ *
  * 사용: node scripts/build-daily-brief.mjs [--dry-run] [--out <dir>]
  */
 import fs from 'node:fs';
@@ -99,21 +106,58 @@ function addDays(date, delta) {
 
 /* ───────────────────────── HTTP 유틸 ───────────────────────── */
 
-async function getJson(url, timeoutMs = 12000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'jangsa-fortune-brief/1.0' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch {
-      throw new Error(`JSON 파싱 실패 (${text.slice(0, 80)})`);
-    }
-  } finally {
-    clearTimeout(timer);
+/** 오류 상세 — e.cause(undici UND_ERR_*, ECONNRESET 등)·타임아웃·HTTP 상태까지 한 줄로 남긴다(v3.2.5). */
+function errorDetail(e) {
+  if (!e) return 'unknown';
+  const out = [e.name === 'AbortError' ? `timeout(${e.message || 'aborted'})` : e.message || String(e)];
+  let cause = e.cause;
+  let depth = 0;
+  while (cause && depth < 2) {
+    const code = cause.code || cause.errno || '';
+    const msg = cause.message || '';
+    out.push(`cause=${[code, msg].filter(Boolean).join(' ') || String(cause)}`);
+    cause = cause.cause;
+    depth += 1;
   }
+  if (e.status) out.push(`http=${e.status}`);
+  return out.join(' | ');
+}
+
+const RETRY_DELAYS_MS = [1000, 3000];
+
+async function getJson(url, timeoutMs = 12000) {
+  const attempts = 1 + RETRY_DELAYS_MS.length;
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'jangsa-fortune-brief/1.0' } });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        const err = new Error(`JSON 파싱 실패 (${text.slice(0, 80)})`);
+        err.noRetry = true;
+        throw err;
+      }
+    } catch (e) {
+      lastError = e;
+      const retryable = !e.noRetry && !(e.status && e.status >= 400 && e.status < 500);
+      if (!retryable || attempt === attempts - 1) break;
+      const delay = RETRY_DELAYS_MS[attempt] ?? 3000;
+      console.warn(`[http] 재시도 ${attempt + 1}/${attempts - 1} (${delay}ms 후): ${errorDetail(e)}`);
+      await sleep(delay);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -190,14 +234,26 @@ async function buildWeather(now) {
   }
   const { baseDate, baseTime } = kmaBaseDateTime(now);
   const regions = {};
-  for (const r of REGIONS) {
+  let consecutiveFailures = 0;
+  let skipped = 0;
+  for (let i = 0; i < REGIONS.length; i += 1) {
+    const r = REGIONS[i];
     try {
       regions[r.code] = await fetchKmaRegion(r, baseDate, baseTime);
+      consecutiveFailures = 0;
     } catch (e) {
-      console.warn(`[weather] ${r.label} 실패: ${e.message}`);
+      consecutiveFailures += 1;
+      console.warn(`[weather] ${r.label} 실패: ${errorDetail(e)}`);
+      // 조기 감지(v3.2.5): 첫 지역부터 연속 3개 실패 = 러너 연결 이상. 남은 지역을 기다리지 않고 빠져나온다.
+      if (Object.keys(regions).length === 0 && consecutiveFailures >= 3) {
+        skipped = REGIONS.length - i - 1;
+        console.warn(`[weather] 연속 ${consecutiveFailures}개 지역 실패 — 연결 이상으로 판단해 남은 ${skipped}개 지역 건너뜀`);
+        break;
+      }
     }
     await sleep(120);
   }
+  console.log(`[weather] ${Object.keys(regions).length}/${REGIONS.length}개 지역 수집${skipped ? ` (건너뜀 ${skipped})` : ''}`);
   if (Object.keys(regions).length === 0) return null;
   return {
     source: '기상청 단기예보',
@@ -246,7 +302,7 @@ async function buildBaseRate(now) {
       sourceUrl: SOURCE_URLS.ecos,
     };
   } catch (e) {
-    console.warn(`[baseRate] 실패: ${e.message}`);
+    console.warn(`[baseRate] 실패: ${errorDetail(e)}`);
     return null;
   }
 }
@@ -281,7 +337,7 @@ async function buildCpiFromEcos(now) {
     const yoyPct = Math.round(((latest.value / prev - 1) * 100 + Number.EPSILON) * 10) / 10;
     return { value: yoyPct, asOf: `${latest.time.slice(0, 4)}-${latest.time.slice(4, 6)}`, source: '한국은행 ECOS', sourceUrl: SOURCE_URLS.ecos };
   } catch (e) {
-    console.warn(`[cpi/ECOS] 실패: ${e.message}`);
+    console.warn(`[cpi/ECOS] 실패: ${errorDetail(e)}`);
     return null;
   }
 }
@@ -295,16 +351,30 @@ async function fetchKosisTable(tblId, startYM, endYM) {
     `&itmId=ALL&objL1=ALL&prdSe=M&startPrdDe=${startYM}&endPrdDe=${endYM}&tblId=${tblId}&orgId=101&format=json&jsonVD=OK`;
   // KOSIS 응답은 키에 따옴표가 없는 JS 객체 표기({TBL_ID:"..."})라 JSON.parse로는 그대로 파싱되지 않는다.
   // 키만 따옴표로 감싸 정규 JSON으로 파싱한다. (오류 응답 {err:"30",...}도 같은 규칙으로 읽힌다)
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  let text;
-  try {
-    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'jangsa-fortune-brief/1.0' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    text = await res.text();
-  } finally {
-    clearTimeout(timer);
+  // KOSIS 응답은 비표준 JSON이라 getJson을 쓰지 않고, 같은 지수 백오프 재시도만 따로 적용한다(v3.2.5).
+  const attempts = 1 + RETRY_DELAYS_MS.length;
+  let text = '';
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'jangsa-fortune-brief/1.0' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      text = await res.text();
+      lastError = null;
+      break;
+    } catch (e) {
+      lastError = e;
+      if (attempt === attempts - 1) break;
+      const delay = RETRY_DELAYS_MS[attempt] ?? 3000;
+      console.warn(`[cpi/KOSIS] ${tblId} 재시도 ${attempt + 1}/${attempts - 1} (${delay}ms 후): ${errorDetail(e)}`);
+      await sleep(delay);
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  if (lastError) throw lastError;
   if (!text || !text.trim()) return [];
   let json;
   try {
@@ -372,7 +442,7 @@ async function buildCpiFromKosis(now) {
         tableId: tblId,
       };
     } catch (e) {
-      console.warn(`[cpi/KOSIS] ${tblId} 실패: ${e.message}`);
+      console.warn(`[cpi/KOSIS] ${tblId} 실패: ${errorDetail(e)}`);
     }
   }
   return null;
@@ -419,7 +489,7 @@ async function fetchKexim(now) {
         }
       }
     } catch (e) {
-      console.warn(`[fx] KEXIM ${ymdOf(cursor)} 실패: ${e.message}`);
+      console.warn(`[fx] KEXIM ${ymdOf(cursor)} 실패: ${errorDetail(e)}`);
       break;
     }
     cursor = prevBusinessDay(kstParts(addDays(new Date(Date.UTC(cursor.y, cursor.m - 1, cursor.d)), -1)));
@@ -442,7 +512,7 @@ async function fetchFrankfurter() {
       fetchSource: 'frankfurter',
     };
   } catch (e) {
-    console.warn(`[fx] Frankfurter 백업 실패: ${e.message}`);
+    console.warn(`[fx] Frankfurter 백업 실패: ${errorDetail(e)}`);
     return null;
   }
 }
@@ -463,7 +533,7 @@ async function buildBizinfo() {
       url: String(it.link || it.detailUrl || SOURCE_URLS.bizinfo),
     }));
   } catch (e) {
-    console.warn(`[bizinfo] 실패: ${e.message}`);
+    console.warn(`[bizinfo] 실패: ${errorDetail(e)}`);
     return [];
   }
 }
@@ -482,7 +552,7 @@ async function buildKculture() {
       url: String(it.originUrl || it.url || SOURCE_URLS.kculture),
     }));
   } catch (e) {
-    console.warn(`[kculture] 실패: ${e.message}`);
+    console.warn(`[kculture] 실패: ${errorDetail(e)}`);
     return [];
   }
 }
@@ -567,11 +637,13 @@ async function main() {
   const errs = validateBrief(brief);
   if (errs.length > 0) {
     console.error(`[brief] 검증 실패: ${errs.join(', ')} — 이전 파일을 유지합니다.`);
-    process.exitCode = 0;
+    process.exitCode = 1;
     return;
   }
 
   console.log(`[brief] 섹션: weather=${weather ? Object.keys(weather.regions).length + '개 지역' : '생략'} baseRate=${brief.baseRate?.value ?? '생략'} cpi=${brief.cpi?.value ?? '생략'} exchangeRate=${brief.exchangeRate?.value ?? '생략'} sources=${sources.length}`);
+  const partial = !weather || Object.keys(weather.regions).length < REGIONS.length || !brief.baseRate || !brief.exchangeRate || !brief.cpi;
+  console.log(`[brief] 상태: ${partial ? '부분 누락(PARTIAL)' : '완전(COMPLETE)'}${weather ? '' : ' — weather 없음'}${brief.cpi ? '' : ' — cpi 없음'}${brief.exchangeRate ? '' : ' — exchangeRate 없음'}${brief.baseRate ? '' : ' — baseRate 없음'}`);
 
   if (DRY_RUN) {
     console.log(JSON.stringify(brief, null, 2));
@@ -592,6 +664,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error('[brief] 예기치 못한 오류 — 이전 파일 유지:', e);
-  process.exitCode = 0;
+  console.error(`[brief] 예기치 못한 오류 — 이전 파일 유지: ${errorDetail(e)}`);
+  process.exitCode = 1;
 });
