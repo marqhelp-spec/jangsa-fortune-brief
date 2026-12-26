@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-27",
+  "generatedAt": "2026-12-26T21:38:04.134Z",
+  "asOf": "2026-12-27",
+  "defaultRegion": "seoul",
+  "weather": {
+    "source": "기상청 단기예보",
+    "sourceUrl": "https://www.weather.go.kr/",
+    "asOf": "2026-12-27T05:00:00+09:00",
+    "issuedAtText": "5시 발표",
+    "regions": {
+      "seoul": {
+        "label": "서울",
+        "sky": "맑음",
+        "tempNow": -11,
+        "tempMin": -11,
+        "tempMax": -2,
+        "rainProb": 60
+      },
+      "busan": {
+        "label": "부산",
+        "sky": "맑음",
+        "tempNow": -6,
+        "tempMin": -6,
+        "tempMax": 2,
+        "rainProb": 0
+      },
+      "daegu": {
+        "label": "대구",
+        "sky": "맑음",
+        "tempNow": -9,
+        "tempMin": -9,
+        "tempMax": 1,
+        "rainProb": 30
+      },
+      "incheon": {
+        "label": "인천",
+        "sky": "맑음",
+        "tempNow": -10,
+        "tempMin": -10,
+        "tempMax": -1,
+        "rainProb": 60
+      },
+      "gwangju": {
+        "label": "광주",
+        "sky": "맑음",
+        "tempNow": -8,
+        "tempMin": -8,
+        "tempMax": 1,
+        "rainProb": 30
+      },
+      "daejeon": {
+        "label": "대전",
+        "sky": "맑음",
+        "tempNow": -11,
+        "tempMin": -11,
+        "tempMax": 0,
+        "rainProb": 30
+      },
+      "ulsan": {
+        "label": "울산",
+        "sky": "맑음",
+        "tempNow": -6,
+        "tempMin": -6,
+        "tempMax": 3,
+        "rainProb": 0
+      },
+      "sejong": {
+        "label": "세종",
+        "sky": "맑음",
+        "tempNow": -10,
+        "tempMin": -10,
+        "tempMax": 0,
+        "rainProb": 30
+      },
+      "gyeonggi": {
+        "label": "경기",
+        "sky": "맑음",
+        "tempNow": -11,
+        "tempMin": -11,
+        "tempMax": -1,
+        "rainProb": 60
+      },
+      "gangwon": {
+        "label": "강원",
+        "sky": "맑음",
+        "tempNow": -14,
+        "tempMin": -14,
+        "tempMax": -3,
+        "rainProb": 60
+      },
+      "chungbuk": {
+        "label": "충북",
+        "sky": "맑음",
+        "tempNow": -11,
+        "tempMin": -11,
+        "tempMax": 0,
+        "rainProb": 30
+      },
+      "chungnam": {
+        "label": "충남",
+        "sky": "맑음",
+        "tempNow": -11,
+        "tempMin": -11,
+        "tempMax": 0,
+        "rainProb": 30
+      },
+      "jeonbuk": {
+        "label": "전북",
+        "sky": "맑음",
+        "tempNow": -8,
+        "tempMin": -8,
+        "tempMax": 1,
+        "rainProb": 60
+      },
+      "jeonnam": {
+        "label": "전남",
+        "sky": "눈",
+        "tempNow": -7,
+        "tempMin": -7,
+        "tempMax": 1,
+        "rainProb": 60
+      },
+      "gyeongbuk": {
+        "label": "경북",
+        "sky": "맑음",
+        "tempNow": -11,
+        "tempMin": -11,
+        "tempMax": 1,
+        "rainProb": 30
+      },
+      "gyeongnam": {
+        "label": "경남",
+        "sky": "맑음",
+        "tempNow": -7,
+        "tempMin": -7,
+        "tempMax": 2,
+        "rainProb": 20
+      },
+      "jeju": {
+        "label": "제주",
+        "sky": "비/눈",
+        "tempNow": 2,
+        "tempMin": 2,
+        "tempMax": 6,
+        "rainProb": 60
+      }
+    }
+  },
+  "baseRate": {
+    "value": 3.25,
+    "unit": "%",
+    "asOf": "2026-12-24",
+    "source": "한국은행 ECOS",
+    "sourceUrl": "https://ecos.bok.or.kr/"
+  },
+  "exchangeRate": {
+    "value": 1338.2,
+    "unit": "원",
+    "pair": "USD/KRW",
+    "asOf": "2026-12-24",
+    "source": "한국수출입은행",
+    "sourceUrl": "https://www.koreaexim.go.kr/"
+  },
+  "cpi": {
+    "value": 2.8,
+    "asOf": "2026-11",
+    "source": "통계청 KOSIS",
+    "sourceUrl": "https://kosis.kr/",
+    "tableId": "DT_1M25003"
+  },
+  "ecosChecked": true,
+  "cpiCrossCheck": {
+    "kosis": 2.8,
+    "ecos": 2.7
+  }
+}
