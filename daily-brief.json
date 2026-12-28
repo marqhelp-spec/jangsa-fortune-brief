@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-29",
-  "generatedAt": "2026-12-28T21:44:07.347Z",
+  "generatedAt": "2026-12-28T22:44:28.377Z",
   "asOf": "2026-12-29",
   "defaultRegion": "seoul",
   "weather": {
@@ -125,8 +125,8 @@
       "gyeongbuk": {
         "label": "경북",
         "sky": "맑음",
-        "tempNow": -5,
-        "tempMin": -5,
+        "tempNow": -6,
+        "tempMin": -6,
         "tempMax": 5,
         "rainProb": 0
       },
