@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-31",
-  "generatedAt": "2026-12-30T21:44:43.689Z",
+  "generatedAt": "2026-12-30T22:42:37.732Z",
   "asOf": "2026-12-31",
   "defaultRegion": "seoul",
   "weather": {
@@ -45,8 +45,8 @@
       "gwangju": {
         "label": "광주",
         "sky": "흐림",
-        "tempNow": -1,
-        "tempMin": -1,
+        "tempNow": 0,
+        "tempMin": 0,
         "tempMax": 6,
         "rainProb": 60
       },
@@ -93,8 +93,8 @@
       "chungbuk": {
         "label": "충북",
         "sky": "흐림",
-        "tempNow": -2,
-        "tempMin": -2,
+        "tempNow": -3,
+        "tempMin": -3,
         "tempMax": 7,
         "rainProb": 60
       },
@@ -109,8 +109,8 @@
       "jeonbuk": {
         "label": "전북",
         "sky": "흐림",
-        "tempNow": -1,
-        "tempMin": -1,
+        "tempNow": -2,
+        "tempMin": -2,
         "tempMax": 6,
         "rainProb": 60
       },
